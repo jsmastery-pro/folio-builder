@@ -1,0 +1,7 @@
+# Never upload local secrets or build output with `vercel deploy`.
+.env
+.env*.local
+.vercel
+.next
+node_modules
+generated

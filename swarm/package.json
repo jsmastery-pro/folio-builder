@@ -1,0 +1,6 @@
+{
+  "name": "folio-swarm",
+  "private": true,
+  "type": "module",
+  "description": "AI users for Folio. Run from the project folder: pnpm swarm --help"
+}

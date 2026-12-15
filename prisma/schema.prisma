@@ -1,0 +1,73 @@
+// Folio's database. Plans and limits come from Clerk, never from here.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// One site, owned by a Clerk user. `draft` is the whole site (sections, theme
+/// and page info), cleaned by sanitize() before every save.
+model Site {
+  id        String        @id @default(cuid())
+  userId    String
+  /// The draft's page name, copied here for the dashboard.
+  name      String
+  draft     Json
+  /// Goes up by one on every save, so a save from a stale tab can be refused.
+  revision  Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  versions  SiteVersion[]
+
+  /// The live address, /s/<slug>; set when published, cleared on unpublish.
+  slug             String?   @unique
+  /// The published copy of the draft. Draft edits don't change it until the next publish.
+  published        Json?
+  /// The published page as HTML, rendered once at publish time, so /s/<slug> is one read.
+  publishedHtml    String?
+  publishedAt      DateTime?
+  firstPublishedAt DateTime?
+
+  @@index([userId, updatedAt])
+}
+
+/// An earlier state of a site's draft, for undo after a reload. At most 20 per site.
+model SiteVersion {
+  id        String   @id @default(cuid())
+  siteId    String
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  snapshot  Json
+  createdAt DateTime @default(now())
+
+  @@index([siteId, createdAt])
+}
+
+/// AI edits used by one user in one calendar month (UTC, "2026-12"). The limit
+/// itself comes from the user's Clerk plan, never from here.
+model AiUsage {
+  userId    String
+  month     String
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, month])
+}
+
+/// Users we've already sent `subscription_started` for, so it's sent once.
+/// Whether they're on Pro now is always read from Clerk.
+model SubscriptionStart {
+  userId    String   @id
+  plan      String
+  createdAt DateTime @default(now())
+}
+
+/// Users we've already sent `signed_up` for (or decided not to: accounts older
+/// than a day). The row is the lock, so two calls at once can't both send it.
+model SignUpRecord {
+  userId    String   @id
+  createdAt DateTime @default(now())
+}
