@@ -187,9 +187,9 @@ The first command installs the browser, the second runs 5 AI users and then chec
 
 ## <a name="links">🔗 Assets</a>
 
-Assets and snippets used in the project can be found in the **[video kit]()**.
+Assets and snippets used in the project can be found in the **[video kit](https://jsmastery.com/video-kit/e4c9726e-c65a-482a-8b84-cae9e1e1422b)**.
 
-<a href="" target="_blank">
+<a href="https://jsmastery.com/video-kit/e4c9726e-c65a-482a-8b84-cae9e1e1422b" target="_blank">
   <img src="public/readme/readme-videokit.webp" alt="Video Kit Banner">
 </a>
 
